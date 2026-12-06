@@ -340,7 +340,7 @@
     el.lbCounter.textContent = (state.currentIndex + 1).toLocaleString() + " " + t("of") + " " + state.items.length.toLocaleString() + " · " +
       I18N.styleLabel(item.style, state.lang);
     el.lbDownload.href = imgURL(item.full);
-    el.lbDownload.setAttribute("download", (item.title || item.id).replace(/[\\/:*?"<>|#]/g, "-") + ".webp");
+    el.lbDownload.setAttribute("download", (item.title || "wallpaper").replace(/[\\/:*?"<>|#]/g, "-") + "-" + item.id + ".webp");
     updateLbFav();
   }
   function updateLbFav() {
