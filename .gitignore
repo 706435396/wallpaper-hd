@@ -9,3 +9,5 @@ dist-shell/
 node_modules/
 models/
 *.log
+__pycache__/
+*.pyc
