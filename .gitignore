@@ -7,4 +7,5 @@ test-site/
 dist-shell/
 .wrangler/
 node_modules/
+models/
 *.log

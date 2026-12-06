@@ -20,6 +20,7 @@
     loadedBatches: {},            // batch file -> true
     rendered: 0,                  // 已渲染到 items 的位置
     category: "all",
+    style: "all",
     query: "",
     favorites: {},
     loadingBatch: false,
@@ -36,6 +37,7 @@
     emptyText: document.getElementById("emptyText"),
     resultCount: document.getElementById("resultCount"),
     chips: document.getElementById("chips"),
+    styleChips: document.getElementById("styleChips"),
     search: document.getElementById("searchInput"),
     langSelect: document.getElementById("langSelect"),
     themeBtn: document.getElementById("themeBtn"),
@@ -92,6 +94,7 @@
       try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) {}
       applyLanguage();
       renderChips();
+      renderStyleChips();
       applyFilter();
     });
   }
@@ -176,6 +179,29 @@
     });
   }
 
+  // ---------- 风格 chips ----------
+  function renderStyleChips() {
+    var styles = state.catalog ? Object.keys(state.catalog.styles || {}) : [];
+    // 按数量降序，让大类在前
+    if (state.catalog && state.catalog.styles) {
+      styles.sort(function (a, b) { return state.catalog.styles[b] - state.catalog.styles[a]; });
+    }
+    var html = '<button class="chip' + (state.style === "all" ? " active" : "") + '" data-style="all">' + escapeHTML(t("all")) + "</button>";
+    styles.forEach(function (s) {
+      html += '<button class="chip' + (state.style === s ? " active" : "") + '" data-style="' + escapeHTML(s) + '">' +
+        escapeHTML(I18N.styleLabel(s, state.lang)) + "</button>";
+    });
+    el.styleChips.innerHTML = html;
+    el.styleChips.querySelectorAll(".chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.style = this.getAttribute("data-style");
+        renderStyleChips();
+        applyFilter();
+        window.scrollTo({ top: document.getElementById("gallery").offsetTop - 60, behavior: "smooth" });
+      });
+    });
+  }
+
   // ---------- 元数据加载 ----------
   function fetchJSON(url) {
     return fetch(url).then(function (r) {
@@ -208,8 +234,10 @@
     state.items = state.allLoaded.filter(function (item) {
       if (state.favoritesOnly && !state.favorites[item.id]) return false;
       if (state.category !== "all" && item.category !== state.category) return false;
+      if (state.style !== "all" && item.style !== state.style) return false;
       if (state.query) {
-        var hay = (item.title + " " + item.category + " " + t("category")).toLowerCase();
+        var hay = (item.title + " " + item.category + " " + (item.style || "") + " " +
+          I18N.categoryLabel(item.category, state.lang) + " " + I18N.styleLabel(item.style, state.lang)).toLowerCase();
         if (hay.indexOf(state.query) === -1) return false;
       }
       return true;
@@ -254,7 +282,8 @@
       '" loading="lazy" decoding="async" width="640" height="360">' +
       '<div class="card-overlay"></div>' +
       '<div class="card-info"><strong>' + escapeHTML(labelFor(item)) + "</strong><span>" +
-      escapeHTML(I18N.categoryLabel(item.category, state.lang)) + "</span></div>" +
+      escapeHTML(I18N.categoryLabel(item.category, state.lang)) + " · " +
+      escapeHTML(I18N.styleLabel(item.style, state.lang)) + "</span></div>" +
       '<button class="card-heart' + (favOn ? " active" : "") + '" data-id="' + escapeHTML(item.id) +
       '" aria-label="Favorite">' + (favOn ? "♥" : "♡") + "</button>";
     var img = card.querySelector("img");
@@ -331,7 +360,8 @@
     el.lbImage.src = imgURL(item.full);   // 点开才请求原图
     el.lbImage.alt = labelFor(item);
     el.lbTitle.textContent = labelFor(item);
-    el.lbCounter.textContent = (state.currentIndex + 1).toLocaleString() + " " + t("of") + " " + state.items.length.toLocaleString() + " · " + I18N.categoryLabel(item.category, state.lang);
+    el.lbCounter.textContent = (state.currentIndex + 1).toLocaleString() + " " + t("of") + " " + state.items.length.toLocaleString() + " · " +
+      I18N.categoryLabel(item.category, state.lang) + " · " + I18N.styleLabel(item.style, state.lang);
     el.lbDownload.href = imgURL(item.full);
     el.lbDownload.setAttribute("download", (item.title || item.id) + ".webp");
     updateLbFav();
@@ -435,6 +465,7 @@
       state.catalog = catalog;
       state.favoritesOnly = false;
       renderChips();
+      renderStyleChips();
       return loadBatch(0);
     }).then(function () {
       el.loader.hidden = true;

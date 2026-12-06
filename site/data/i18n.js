@@ -14,7 +14,7 @@
       loadMore: "Load more", prev: "Previous", next: "Next",
       download: "Download", copyLink: "Copy link", copied: "Copied!", close: "Close",
       of: "of", light: "Light", dark: "Dark", language: "Language",
-      category: "Categories", errorLoad: "Failed to load, retry?", retry: "Retry",
+      category: "Categories", style: "Style", errorLoad: "Failed to load, retry?", retry: "Retry",
       scrollHint: "Scroll to discover more"
     },
     zh: {
@@ -29,7 +29,7 @@
       loadMore: "加载更多", prev: "上一张", next: "下一张",
       download: "下载", copyLink: "复制链接", copied: "已复制！", close: "关闭",
       of: "/", light: "浅色", dark: "深色", language: "语言",
-      category: "分类", errorLoad: "加载失败，重试？", retry: "重试",
+      category: "分类", style: "风格", errorLoad: "加载失败，重试？", retry: "重试",
       scrollHint: "向下滚动发现更多"
     },
     es: {
@@ -44,7 +44,7 @@
       loadMore: "Cargar más", prev: "Anterior", next: "Siguiente",
       download: "Descargar", copyLink: "Copiar enlace", copied: "¡Copiado!", close: "Cerrar",
       of: "de", light: "Claro", dark: "Oscuro", language: "Idioma",
-      category: "Categorías", errorLoad: "Error al cargar, ¿reintentar?", retry: "Reintentar",
+      category: "Categorías", style: "Estilo", errorLoad: "Error al cargar, ¿reintentar?", retry: "Reintentar",
       scrollHint: "Desplázate para descubrir más"
     },
     fr: {
@@ -59,7 +59,7 @@
       loadMore: "Charger plus", prev: "Précédent", next: "Suivant",
       download: "Télécharger", copyLink: "Copier le lien", copied: "Copié !", close: "Fermer",
       of: "sur", light: "Clair", dark: "Sombre", language: "Langue",
-      category: "Catégories", errorLoad: "Échec du chargement, réessayer ?", retry: "Réessayer",
+      category: "Catégories", style: "Style", errorLoad: "Échec du chargement, réessayer ?", retry: "Réessayer",
       scrollHint: "Faites défiler pour découvrir"
     },
     de: {
@@ -74,7 +74,7 @@
       loadMore: "Mehr laden", prev: "Zurück", next: "Weiter",
       download: "Herunterladen", copyLink: "Link kopieren", copied: "Kopiert!", close: "Schließen",
       of: "von", light: "Hell", dark: "Dunkel", language: "Sprache",
-      category: "Kategorien", errorLoad: "Laden fehlgeschlagen, erneut versuchen?", retry: "Erneut",
+      category: "Kategorien", style: "Stil", errorLoad: "Laden fehlgeschlagen, erneut versuchen?", retry: "Erneut",
       scrollHint: "Scrollen für mehr"
     },
     ja: {
@@ -89,7 +89,7 @@
       loadMore: "もっと見る", prev: "前へ", next: "次へ",
       download: "ダウンロード", copyLink: "リンクをコピー", copied: "コピーしました！", close: "閉じる",
       of: "/", light: "ライト", dark: "ダーク", language: "言語",
-      category: "カテゴリー", errorLoad: "読み込み失敗、再試行しますか？", retry: "再試行",
+      category: "カテゴリー", style: "スタイル", errorLoad: "読み込み失敗、再試行しますか？", retry: "再試行",
       scrollHint: "スクロールしてもっと見る"
     },
     ko: {
@@ -104,7 +104,7 @@
       loadMore: "더 보기", prev: "이전", next: "다음",
       download: "다운로드", copyLink: "링크 복사", copied: "복사됨!", close: "닫기",
       of: "/", light: "라이트", dark: "다크", language: "언어",
-      category: "카테고리", errorLoad: "불러오기 실패, 다시 시도?", retry: "다시 시도",
+      category: "카테고리", style: "스타일", errorLoad: "불러오기 실패, 다시 시도?", retry: "다시 시도",
       scrollHint: "스크롤하여 더 보기"
     },
     pt: {
@@ -119,7 +119,7 @@
       loadMore: "Carregar mais", prev: "Anterior", next: "Próximo",
       download: "Baixar", copyLink: "Copiar link", copied: "Copiado!", close: "Fechar",
       of: "de", light: "Claro", dark: "Escuro", language: "Idioma",
-      category: "Categorias", errorLoad: "Falha ao carregar, tentar novamente?", retry: "Tentar",
+      category: "Categorias", style: "Estilo", errorLoad: "Falha ao carregar, tentar novamente?", retry: "Tentar",
       scrollHint: "Role para descobrir mais"
     },
     ru: {
@@ -134,7 +134,7 @@
       loadMore: "Показать ещё", prev: "Назад", next: "Вперёд",
       download: "Скачать", copyLink: "Копировать ссылку", copied: "Скопировано!", close: "Закрыть",
       of: "из", light: "Светлая", dark: "Тёмная", language: "Язык",
-      category: "Категории", errorLoad: "Не удалось загрузить, повторить?", retry: "Повторить",
+      category: "Категории", style: "Стиль", errorLoad: "Не удалось загрузить, повторить?", retry: "Повторить",
       scrollHint: "Прокрутите для большего"
     },
     it: {
@@ -149,11 +149,29 @@
       loadMore: "Carica altri", prev: "Indietro", next: "Avanti",
       download: "Scarica", copyLink: "Copia link", copied: "Copiato!", close: "Chiudi",
       of: "di", light: "Chiaro", dark: "Scuro", language: "Lingua",
-      category: "Categorie", errorLoad: "Caricamento fallito, riprovare?", retry: "Riprova",
+      category: "Categorie", style: "Stile", errorLoad: "Caricamento fallito, riprovare?", retry: "Riprova",
       scrollHint: "Scorri per scoprire altro"
     }
   };
 
+
+  var STYLE = {
+    "动漫游戏": { en: "Anime & Games", es: "Anime y Juegos", fr: "Anime et Jeux", de: "Anime & Spiele", ja: "アニメ・ゲーム", ko: "애니메이션·게임", pt: "Anime e Jogos", ru: "Аниме и игры", it: "Anime e Giochi" },
+    "人物肖像": { en: "Portrait", es: "Retrato", fr: "Portrait", de: "Porträt", ja: "人物ポートレート", ko: "인물 초상", pt: "Retrato", ru: "Портрет", it: "Ritratto" },
+    "自然风光": { en: "Nature", es: "Naturaleza", fr: "Nature", de: "Natur", ja: "自然風景", ko: "자연 풍경", pt: "Natureza", ru: "Природа", it: "Natura" },
+    "其他题材": { en: "Other", es: "Otro", fr: "Autre", de: "Sonstiges", ja: "その他", ko: "기타", pt: "Outro", ru: "Другое", it: "Altro" },
+    "海洋海滩": { en: "Ocean & Beach", es: "Océano y Playa", fr: "Océan et Plage", de: "Meer & Strand", ja: "海・ビーチ", ko: "바다·해변", pt: "Oceano e Praia", ru: "Океан и пляж", it: "Oceano e Spiaggia" },
+    "天空云彩": { en: "Sky & Clouds", es: "Cielo y Nubes", fr: "Ciel et Nuages", de: "Himmel & Wolken", ja: "空・雲", ko: "하늘·구름", pt: "Céu e Nuvens", ru: "Небо и облака", it: "Cielo e Nuvole" },
+    "汽车机车": { en: "Cars & Moto", es: "Coches y Motos", fr: "Voitures & Moto", de: "Autos & Motos", ja: "車・バイク", ko: "자동차·오토바이", pt: "Carros e Motos", ru: "Авто и мото", it: "Auto e Moto" },
+    "美食甜品": { en: "Food & Dessert", es: "Comida y Postres", fr: "Nourriture & Dessert", de: "Essen & Dessert", ja: "グルメ・スイーツ", ko: "음식·디저트", pt: "Comida e Sobremesa", ru: "Еда и десерты", it: "Cibo e Dolci" },
+    "花卉植物": { en: "Flowers & Plants", es: "Flores y Plantas", fr: "Fleurs et Plantes", de: "Blumen & Pflanzen", ja: "花・植物", ko: "꽃·식물", pt: "Flores e Plantas", ru: "Цветы и растения", it: "Fiori e Piante" },
+    "夜景霓虹": { en: "Night & Neon", es: "Noche y Neón", fr: "Nuit et Néon", de: "Nacht & Neon", ja: "夜景・ネオン", ko: "야경·네온", pt: "Noite e Neo", ru: "Ночь и неон", it: "Notte e Neon" },
+    "节日庆典": { en: "Festival", es: "Festival", fr: "Fête", de: "Festival", ja: "お祭り", ko: "축제", pt: "Festival", ru: "Праздник", it: "Festival" },
+    "城市建筑": { en: "City & Architecture", es: "Ciudad y Arquitectura", fr: "Ville et Architecture", de: "Stadt & Architektur", ja: "都市・建築", ko: "도시·건축", pt: "Cidade e Arquitetura", ru: "Город и архитектура", it: "Città e Architettura" },
+    "星空宇宙": { en: "Galaxy & Space", es: "Galaxia y Espacio", fr: "Galaxie et Espace", de: "Galaxie & Weltraum", ja: "銀河・宇宙", ko: "은하·우주", pt: "Galáxia e Espaço", ru: "Галактика и космос", it: "Galassia e Spazio" },
+    "极简抽象": { en: "Minimal & Abstract", es: "Minimalista y Abstracto", fr: "Minimal et Abstrait", de: "Minimal & Abstrakt", ja: "ミニマル・抽象", ko: "미니멀·추상", pt: "Minimalista e Abstrato", ru: "Минимализм и абстракция", it: "Minimale e Astratto" },
+    "动物萌宠": { en: "Animals & Pets", es: "Animales y Mascotas", fr: "Animaux et Animaux de compagnie", de: "Tiere & Haustiere", ja: "動物・ペット", ko: "동물·반려동물", pt: "Animais e Pets", ru: "Животные и питомцы", it: "Animali e Cuccioli" }
+  };
   var CATEGORY = {
     "美女": { en: "Beauty", es: "Belleza", fr: "Beauté", de: "Schönheit", ja: "美女", ko: "미인", pt: "Beleza", ru: "Красота", it: "Bellezza" },
     "风景": { en: "Landscape", es: "Paisaje", fr: "Paysage", de: "Landschaft", ja: "風景", ko: "풍경", pt: "Paisagem", ru: "Пейзаж", it: "Paesaggio" },
@@ -165,6 +183,10 @@
     langNames: {
       en: "English", zh: "简体中文", es: "Español", fr: "Français", de: "Deutsch",
       ja: "日本語", ko: "한국어", pt: "Português", ru: "Русский", it: "Italiano"
+    },
+    styleLabel: function (name, lang) {
+      if (lang === "zh" || !STYLE[name]) return name;
+      return STYLE[name][lang] || name;
     },
     categoryLabel: function (name, lang) {
       if (lang === "zh" || !CATEGORY[name]) return name;

@@ -97,6 +97,12 @@ button, select, input { font: inherit; }
 .result-meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .result-meta span:first-child { color: var(--accent); font-weight: 700; }
 
+.filter-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.filter-label {
+  flex: 0 0 auto; padding-top: 8px; font-size: 13px; font-weight: 600;
+  color: var(--muted); min-width: 42px;
+}
+.filter-row .chips { flex: 1 1 auto; margin-bottom: 0; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
 .chip {
   border: 1px solid var(--border); background: var(--card); color: var(--muted);
