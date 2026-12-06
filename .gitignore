@@ -1,0 +1,10 @@
+# 源转换产物（图片在 R2，不进仓库）
+site/images/
+site/thumbs/
+state/
+test-run/
+test-site/
+dist-shell/
+.wrangler/
+node_modules/
+*.log
