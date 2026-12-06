@@ -285,7 +285,8 @@ def preprocess(path, size=224):
 
 
 def compose(iid, style, subject_en, subject_zh, attrs, color_en, color_zh):
-    n = int(iid) % len(TPL_ZH)
+    digits = "".join(ch for ch in str(iid) if ch.isdigit())
+    n = int(digits or 0) % len(TPL_ZH)
     ai1, ai2 = attrs[0][3], attrs[1][3]
     _en1, _zh1, _p1, zh_p1, en_p1 = ATTRS[ai1]
     en2, zh2, _p2, _zh_p2, _en_p2 = ATTRS[ai2]
@@ -308,11 +309,15 @@ def main():
     ap.add_argument("--state", default="D:/wallpaper-hd-site/state")
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--thumbs", default="", help="缩略图目录（默认 site/thumbs）")
+    ap.add_argument("--styles", default="", help="风格标签 jsonl（默认 state/style-labels.jsonl）")
+    ap.add_argument("--out", default="", help="输出 jsonl（默认 state/name-labels-v2.jsonl）")
     args = ap.parse_args()
 
     site, state = Path(args.site), Path(args.state)
-    out_path = state / "name-labels-v2.jsonl"
-    style_path = state / "style-labels.jsonl"
+    out_path = Path(args.out) if args.out else (state / "name-labels-v2.jsonl")
+    style_path = Path(args.styles) if args.styles else (state / "style-labels.jsonl")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     print("loading models...", flush=True)
     t0 = time.time()
     so_v = ort.InferenceSession(str(Path(args.models) / "clip-vision" / "model.onnx"),
@@ -339,7 +344,8 @@ def main():
                         done.add(json.loads(line)["id"])
                     except Exception:
                         pass
-    files = sorted((site / "thumbs").glob("*.webp"))
+    thumb_dir = Path(args.thumbs) if args.thumbs else (site / "thumbs")
+    files = sorted(thumb_dir.glob("*.webp"))
     if args.limit:
         files = files[:args.limit]
     todo = [f for f in files if f.stem not in done]

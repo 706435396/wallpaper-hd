@@ -7,6 +7,10 @@
   function imgURL(path) {
     return IMG_BASE ? IMG_BASE + "/" + path : path;
   }
+  function catalogURL() {
+    if (state.orientation === "v") return window.CATALOG_VERTICAL_FILE || "data/catalog-vertical.json";
+    return window.CATALOG_FILE || "data/catalog.json";
+  }
   var LANG_KEY = "wallpaper-galaxy-lang";
   var FAV_KEY = "wallpaper-galaxy-favs";
   var RENDER_CHUNK = 60;          // 每批挂载 60 个卡片
@@ -19,6 +23,8 @@
     allLoaded: [],                // 已加载的所有条目（缓存）
     loadedBatches: {},            // batch file -> true
     rendered: 0,                  // 已渲染到 items 的位置
+    orientation: "h",             // h = 16:9 横版，v = 9:16 竖版
+    loadToken: 0,                 // 防止快速切换时旧请求覆盖新结果
     style: "all",
     query: "",
     favoritesOnly: false,
@@ -36,6 +42,8 @@
     empty: document.getElementById("emptyState"),
     emptyText: document.getElementById("emptyText"),
     resultCount: document.getElementById("resultCount"),
+    orientH: document.getElementById("orientH"),
+    orientV: document.getElementById("orientV"),
     styleChips: document.getElementById("styleChips"),
     search: document.getElementById("searchInput"),
     langSelect: document.getElementById("langSelect"),
@@ -181,6 +189,60 @@
     });
   }
 
+  // ---------- 横竖版切换 ----------
+  function updateOrientationButtons() {
+    el.orientH.classList.toggle("active", state.orientation === "h");
+    el.orientV.classList.toggle("active", state.orientation === "v");
+    el.grid.classList.toggle("is-vertical", state.orientation === "v");
+  }
+  function loadCatalogForCurrentOrientation() {
+    var token = ++state.loadToken;
+    state.catalog = null;
+    state.items = [];
+    state.allLoaded = [];
+    state.loadedBatches = {};
+    state.rendered = 0;
+    state.style = "all";
+    state.favoritesOnly = false;
+    state.loadingBatch = false;
+    state.rendering = false;
+    state.currentIndex = -1;
+    el.grid.innerHTML = "";
+    el.empty.hidden = true;
+    renderStyleChips();
+    el.loader.hidden = false;
+    return fetchJSON(catalogURL()).then(function (catalog) {
+      if (token !== state.loadToken) return null;
+      state.catalog = catalog;
+      renderStyleChips();
+      return loadBatch(0);
+    }).then(function () {
+      if (token !== state.loadToken) return;
+      el.loader.hidden = true;
+      applyFilter();
+    }).catch(function () {
+      if (token !== state.loadToken) return;
+      el.loader.hidden = true;
+      el.empty.hidden = false;
+      el.emptyText.textContent = t("errorLoad");
+    });
+  }
+  function initOrientation() {
+    el.orientH.addEventListener("click", function () {
+      if (state.orientation === "h") return;
+      state.orientation = "h";
+      updateOrientationButtons();
+      loadCatalogForCurrentOrientation();
+    });
+    el.orientV.addEventListener("click", function () {
+      if (state.orientation === "v") return;
+      state.orientation = "v";
+      updateOrientationButtons();
+      loadCatalogForCurrentOrientation();
+    });
+    updateOrientationButtons();
+  }
+
   // ---------- 元数据加载 ----------
   function fetchJSON(url) {
     return fetch(url).then(function (r) {
@@ -250,14 +312,16 @@
     updateCount();
   }
   function buildCard(item, index) {
+    var isV = item.orientation === "v";
     var card = document.createElement("article");
-    card.className = "card";
+    card.className = "card" + (isV ? " v" : " h");
     card.dataset.index = index;
     var favOn = !!state.favorites[item.id];
     card.innerHTML =
       '<div class="lqip" style="background-image:url(' + item.lqip + ')"></div>' +
       '<img src="' + escapeHTML(imgURL(item.thumb)) + '" alt="' + escapeHTML(labelFor(item)) +
-      '" loading="lazy" decoding="async" width="640" height="360">' +
+      '" loading="lazy" decoding="async" width="' + (isV ? "360" : "640") +
+      '" height="' + (isV ? "640" : "360") + '">' +
       '<div class="card-overlay"></div>' +
       '<div class="card-info"><strong>' + escapeHTML(labelFor(item)) + "</strong><span>" +
       escapeHTML(I18N.styleLabel(item.style, state.lang)) + "</span></div>" +
@@ -322,6 +386,7 @@
     if (index < 0 || index >= state.items.length) return;
     state.currentIndex = index;
     el.lightbox.hidden = false;
+    el.lightbox.classList.toggle("portrait", state.items[index].orientation === "v");
     document.body.classList.add("is-locked");
     showLightboxItem();
     prefetchNeighbors();
@@ -437,20 +502,8 @@
     initLightbox();
     initSearch();
     initObserver();
-    el.loader.hidden = false;
-    fetchJSON(window.CATALOG_FILE || "data/catalog.json").then(function (catalog) {
-      state.catalog = catalog;
-      state.favoritesOnly = false;
-      renderStyleChips();
-      return loadBatch(0);
-    }).then(function () {
-      el.loader.hidden = true;
-      applyFilter();
-    }).catch(function (err) {
-      el.loader.hidden = true;
-      el.empty.hidden = false;
-      el.emptyText.textContent = t("errorLoad");
-    });
+    initOrientation();
+    loadCatalogForCurrentOrientation();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

@@ -1,6 +1,8 @@
 # 源转换产物（图片在 R2，不进仓库）
 site/images/
 site/thumbs/
+site/v-images/
+site/v-thumbs/
 state/
 test-run/
 test-site/

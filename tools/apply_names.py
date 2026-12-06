@@ -49,6 +49,9 @@ def main():
     ap.add_argument("--site", default="D:/wallpaper-hd-site/site")
     ap.add_argument("--state", default="D:/wallpaper-hd-site/state")
     ap.add_argument("--names", default="name-labels.jsonl")
+    ap.add_argument("--pattern", default="batch-*.json", help="要写回的 batch 文件通配")
+    ap.add_argument("--catalog", default="catalog.json", help="要清理 categories 的 catalog 文件")
+    ap.add_argument("--styles", default="style-labels.jsonl", help="风格标签 jsonl")
     args = ap.parse_args()
 
     site = Path(args.site)
@@ -57,7 +60,10 @@ def main():
     if not names_path.is_absolute():
         names_path = state / names_path
     names = read_jsonl(names_path)
-    styles = read_jsonl(state / "style-labels.jsonl")
+    styles_path = Path(args.styles)
+    if not styles_path.is_absolute():
+        styles_path = state / styles_path
+    styles = read_jsonl(styles_path)
     print("name records:", len(names), "style records:", len(styles), flush=True)
     if not names:
         raise SystemExit("no name labels found")
@@ -65,7 +71,7 @@ def main():
     total = 0
     missing = 0
     samples = []
-    for batch in sorted((site / "data").glob("batch-*.json")):
+    for batch in sorted((site / "data").glob(args.pattern)):
         items = json.loads(batch.read_text(encoding="utf-8"))
         for item in items:
             iid = str(item["id"])
@@ -73,11 +79,12 @@ def main():
             if not rec:
                 missing += 1
                 rec = {"subject_en": "Wallpaper", "subject_zh": "壁纸"}
+            style = rec.get("style") or item.get("style") or styles.get(iid, {}).get("style") or "其他题材"
+            item["style"] = style
             if rec.get("title") and rec.get("titleZh"):
                 item["title"] = rec["title"]
                 item["titleZh"] = rec["titleZh"]
             else:
-                style = item.get("style") or styles.get(iid, {}).get("style") or "其他题材"
                 style_en = STYLE_EN.get(style, style)
                 item["title"] = "%s · %s Wallpaper #%s" % (rec["subject_en"], style_en, iid)
                 item["titleZh"] = "%s · %s壁纸 #%s" % (rec["subject_zh"], style, iid)
@@ -88,7 +95,7 @@ def main():
         batch.write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")),
                          encoding="utf-8")
 
-    cat_path = site / "data" / "catalog.json"
+    cat_path = site / "data" / args.catalog
     cat = json.loads(cat_path.read_text(encoding="utf-8"))
     cat.pop("categories", None)
     cat_path.write_text(json.dumps(cat, ensure_ascii=False, separators=(",", ":")),

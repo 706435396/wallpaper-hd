@@ -27,6 +27,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="本批最多检查/上传多少个对象（0=全部）")
     ap.add_argument("--start", type=int, default=0, help="候选列表起始下标")
     ap.add_argument("--end", type=int, default=0, help="候选列表结束下标（不含）")
+    ap.add_argument("--subs", default="images,thumbs", help="要上传的子目录，逗号分隔")
+    ap.add_argument("--state-file", default="uploaded.jsonl")
     args = ap.parse_args()
 
     ak = os.environ.get("R2_AK")
@@ -45,7 +47,7 @@ def main():
 
     src = Path(args.src)
     jobs = []
-    for sub in ("images", "thumbs"):
+    for sub in [s.strip() for s in args.subs.split(",") if s.strip()]:
         for f in sorted((src / sub).glob("*.webp")):
             jobs.append((f, sub + "/" + f.name))
     if args.start:
@@ -55,7 +57,7 @@ def main():
     print("candidate objects in this range:", len(jobs), flush=True)
 
     STATE.mkdir(parents=True, exist_ok=True)
-    done_path = STATE / "uploaded.jsonl"
+    done_path = STATE / args.state_file
     done = set()
     if done_path.exists():
         with open(done_path, encoding="utf-8") as fh:

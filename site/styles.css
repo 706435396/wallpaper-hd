@@ -97,6 +97,11 @@ button, select, input { font: inherit; }
 .result-meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .result-meta span:first-child { color: var(--accent); font-weight: 700; }
 
+.orientation-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); background: var(--card); border-radius: 999px; margin-bottom: 16px; }
+.orient-btn { border: 0; background: transparent; color: var(--muted); border-radius: 999px; padding: 7px 16px; font-size: 13px; cursor: pointer; transition: .2s; }
+.orient-btn:hover { color: var(--accent); }
+.orient-btn.active { background: var(--accent); color: #fff; }
+
 .filter-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
 .filter-label {
   flex: 0 0 auto; padding-top: 8px; font-size: 13px; font-weight: 600;
@@ -112,12 +117,17 @@ button, select, input { font: inherit; }
 .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.gallery.is-vertical { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); }
 .card {
   position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
   background: var(--card); border: 1px solid var(--border); cursor: pointer;
   content-visibility: auto; contain-intrinsic-size: auto 150px;
   animation: cardIn .4s both;
 }
+.card.v { aspect-ratio: 9 / 16; contain-intrinsic-size: auto 300px; }
+.card.v .card-info strong { font-size: 12px; }
+.card.v .card-info span { font-size: 9px; }
+.lightbox.portrait .lightbox-image-wrap img { max-height: calc(100vh - 190px); }
 @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .card .lqip {
   position: absolute; inset: 0; background-size: cover; background-position: center;

@@ -116,13 +116,16 @@ def main():
     ap.add_argument("--state", default="D:/wallpaper-hd-site/state")
     ap.add_argument("--batch", type=int, default=64, help="推理批大小")
     ap.add_argument("--limit", type=int, default=0, help="只处理前 N 张（测试用）")
+    ap.add_argument("--thumbs", default="", help="缩略图目录（默认 site/thumbs）")
+    ap.add_argument("--out", default="", help="输出 jsonl（默认 state/style-labels.jsonl）")
     args = ap.parse_args()
 
     site = Path(args.site)
     state = Path(args.state)
     state.mkdir(parents=True, exist_ok=True)
-    thumb_dir = site / "thumbs"
-    out_path = state / "style-labels.jsonl"
+    thumb_dir = Path(args.thumbs) if args.thumbs else (site / "thumbs")
+    out_path = Path(args.out) if args.out else (state / "style-labels.jsonl")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     print("loading models...", flush=True)
     t0 = time.time()

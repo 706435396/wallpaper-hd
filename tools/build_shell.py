@@ -43,19 +43,29 @@ for name in ("styles.css", "config.js", "app.js"):
 new_names["data/i18n.js"] = hashed_copy(SRC / "data" / "i18n.js", "data")
 
 batch_map = {}  # 原文件名 -> 新文件名
-for p in sorted((SRC / "data").glob("batch-*.json")):
+for p in sorted((SRC / "data").glob("batch-*.json")) + sorted((SRC / "data").glob("v-batch-*.json")):
     new = hashed_copy(p, "data")
     batch_map[p.name] = new.split("/")[-1]
 
-# catalog.json：改写 batches[].file 为哈希名，然后整个 catalog 也哈希化
-cat = json.loads((SRC / "data" / "catalog.json").read_text(encoding="utf-8"))
-for b in cat.get("batches", []):
-    if b["file"] in batch_map:
-        b["file"] = batch_map[b["file"]]
-cat_bytes = json.dumps(cat, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-cat_hash = hashlib.md5(cat_bytes).hexdigest()[:8].upper()
-cat_name = "catalog.%s.json" % cat_hash
-(DIST / "data" / cat_name).write_bytes(cat_bytes)
+
+def hashed_catalog(name):
+    """改写 batches[].file 为哈希名，再对 catalog 本身内容哈希。"""
+    src = SRC / "data" / name
+    if not src.exists():
+        return None
+    data = json.loads(src.read_text(encoding="utf-8"))
+    for b in data.get("batches", []):
+        if b["file"] in batch_map:
+            b["file"] = batch_map[b["file"]]
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    h = hashlib.md5(raw).hexdigest()[:8].upper()
+    out_name = src.stem + "." + h + ".json"
+    (DIST / "data" / out_name).write_bytes(raw)
+    return "data/" + out_name
+
+
+cat_name = hashed_catalog("catalog.json")
+vcat_name = hashed_catalog("catalog-vertical.json")
 
 # 3) index.html：改写资源引用，并注入 catalog 真实路径
 html = (SRC / "index.html").read_text(encoding="utf-8")
@@ -63,7 +73,10 @@ html = html.replace('href="styles.css"', 'href="%s"' % new_names["styles.css"])
 html = html.replace('src="config.js"', 'src="%s"' % new_names["config.js"])
 html = html.replace('src="data/i18n.js"', 'src="%s"' % new_names["data/i18n.js"])
 html = html.replace('src="app.js"', 'src="%s"' % new_names["app.js"])
-inject = '<script>window.CATALOG_FILE = "data/%s";</script>\n  ' % cat_name
+inject = '<script>window.CATALOG_FILE = "%s";\n  ' % cat_name
+if vcat_name:
+    inject += 'window.CATALOG_VERTICAL_FILE = "%s";\n  ' % vcat_name
+inject += '</script>\n  '
 html = html.replace('<script src="%s"></script>' % new_names["app.js"],
                     inject + '<script src="%s"></script>' % new_names["app.js"])
 (DIST / "index.html").write_text(html, encoding="utf-8")

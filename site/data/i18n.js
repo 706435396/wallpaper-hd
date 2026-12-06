@@ -15,7 +15,7 @@
       download: "Download", copyLink: "Copy link", copied: "Copied!", close: "Close",
       of: "of", light: "Light", dark: "Dark", language: "Language",
       category: "Categories", style: "Style", errorLoad: "Failed to load, retry?", retry: "Retry",
-      scrollHint: "Scroll to discover more"
+      scrollHint: "Scroll to discover more", landscape: "16:9 Landscape", portrait: "9:16 Portrait"
     },
     zh: {
       appName: "壁纸星河", tagline: "37000+ 张免费高清壁纸",
@@ -30,7 +30,7 @@
       download: "下载", copyLink: "复制链接", copied: "已复制！", close: "关闭",
       of: "/", light: "浅色", dark: "深色", language: "语言",
       category: "分类", style: "风格", errorLoad: "加载失败，重试？", retry: "重试",
-      scrollHint: "向下滚动发现更多"
+      scrollHint: "向下滚动发现更多", landscape: "横屏 16:9", portrait: "竖屏 9:16"
     },
     es: {
       appName: "Wallpaper Galaxy", tagline: "Más de 37.000 fondos HD gratis",
@@ -45,7 +45,7 @@
       download: "Descargar", copyLink: "Copiar enlace", copied: "¡Copiado!", close: "Cerrar",
       of: "de", light: "Claro", dark: "Oscuro", language: "Idioma",
       category: "Categorías", style: "Estilo", errorLoad: "Error al cargar, ¿reintentar?", retry: "Reintentar",
-      scrollHint: "Desplázate para descubrir más"
+      scrollHint: "Desplázate para descubrir más", landscape: "Horizontal 16:9", portrait: "Vertical 9:16"
     },
     fr: {
       appName: "Wallpaper Galaxy", tagline: "Plus de 37 000 fonds HD gratuits",
@@ -60,7 +60,7 @@
       download: "Télécharger", copyLink: "Copier le lien", copied: "Copié !", close: "Fermer",
       of: "sur", light: "Clair", dark: "Sombre", language: "Langue",
       category: "Catégories", style: "Style", errorLoad: "Échec du chargement, réessayer ?", retry: "Réessayer",
-      scrollHint: "Faites défiler pour découvrir"
+      scrollHint: "Faites défiler pour découvrir", landscape: "Paysage 16:9", portrait: "Portrait 9:16"
     },
     de: {
       appName: "Wallpaper Galaxy", tagline: "Über 37.000 kostenlose HD-Hintergründe",
@@ -75,7 +75,7 @@
       download: "Herunterladen", copyLink: "Link kopieren", copied: "Kopiert!", close: "Schließen",
       of: "von", light: "Hell", dark: "Dunkel", language: "Sprache",
       category: "Kategorien", style: "Stil", errorLoad: "Laden fehlgeschlagen, erneut versuchen?", retry: "Erneut",
-      scrollHint: "Scrollen für mehr"
+      scrollHint: "Scrollen für mehr", landscape: "Querformat 16:9", portrait: "Hochformat 9:16"
     },
     ja: {
       appName: "Wallpaper Galaxy", tagline: "37,000枚以上の無料HD壁紙",
@@ -90,7 +90,7 @@
       download: "ダウンロード", copyLink: "リンクをコピー", copied: "コピーしました！", close: "閉じる",
       of: "/", light: "ライト", dark: "ダーク", language: "言語",
       category: "カテゴリー", style: "スタイル", errorLoad: "読み込み失敗、再試行しますか？", retry: "再試行",
-      scrollHint: "スクロールしてもっと見る"
+      scrollHint: "スクロールしてもっと見る", landscape: "横画面 16:9", portrait: "縦画面 9:16"
     },
     ko: {
       appName: "Wallpaper Galaxy", tagline: "37,000개 이상의 무료 HD 배경화면",
@@ -105,7 +105,7 @@
       download: "다운로드", copyLink: "링크 복사", copied: "복사됨!", close: "닫기",
       of: "/", light: "라이트", dark: "다크", language: "언어",
       category: "카테고리", style: "스타일", errorLoad: "불러오기 실패, 다시 시도?", retry: "다시 시도",
-      scrollHint: "스크롤하여 더 보기"
+      scrollHint: "스크롤하여 더 보기", landscape: "가로 16:9", portrait: "세로 9:16"
     },
     pt: {
       appName: "Wallpaper Galaxy", tagline: "Mais de 37.000 papéis de parede HD grátis",
@@ -120,7 +120,7 @@
       download: "Baixar", copyLink: "Copiar link", copied: "Copiado!", close: "Fechar",
       of: "de", light: "Claro", dark: "Escuro", language: "Idioma",
       category: "Categorias", style: "Estilo", errorLoad: "Falha ao carregar, tentar novamente?", retry: "Tentar",
-      scrollHint: "Role para descobrir mais"
+      scrollHint: "Role para descobrir mais", landscape: "Paisagem 16:9", portrait: "Retrato 9:16"
     },
     ru: {
       appName: "Wallpaper Galaxy", tagline: "Более 37 000 бесплатных обоев HD",
@@ -135,7 +135,7 @@
       download: "Скачать", copyLink: "Копировать ссылку", copied: "Скопировано!", close: "Закрыть",
       of: "из", light: "Светлая", dark: "Тёмная", language: "Язык",
       category: "Категории", style: "Стиль", errorLoad: "Не удалось загрузить, повторить?", retry: "Повторить",
-      scrollHint: "Прокрутите для большего"
+      scrollHint: "Прокрутите для большего", landscape: "Горизонт 16:9", portrait: "Вертикаль 9:16"
     },
     it: {
       appName: "Wallpaper Galaxy", tagline: "Oltre 37.000 sfondi HD gratuiti",
@@ -150,7 +150,7 @@
       download: "Scarica", copyLink: "Copia link", copied: "Copiato!", close: "Chiudi",
       of: "di", light: "Chiaro", dark: "Scuro", language: "Lingua",
       category: "Categorie", style: "Stile", errorLoad: "Caricamento fallito, riprovare?", retry: "Riprova",
-      scrollHint: "Scorri per scoprire altro"
+      scrollHint: "Scorri per scoprire altro", landscape: "Orizzontale 16:9", portrait: "Verticale 9:16"
     }
   };
 
