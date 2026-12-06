@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""构建静态壳：HTML/CSS/JS/config + data JSON，不含 images/thumbs（走 R2）。"""
+"""构建静态壳：HTML/CSS/JS/config + data JSON，不含 images/thumbs（走 R2）。
+
+破缓存策略：对会变的静态资源按内容哈希重命名（app.A1B2C3.js 等），
+HTML / catalog 里的引用同步改写。文件名变 = 新 URL = 浏览器绕过旧缓存；
+资源内容不变则文件名不变，继续吃 1 年永久缓存。
+"""
 from pathlib import Path
+import hashlib
+import json
+import re
 import shutil
-import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "site"
@@ -12,41 +19,78 @@ if DIST.exists():
     shutil.rmtree(DIST)
 DIST.mkdir(parents=True)
 
-for name in ("index.html", "styles.css", "app.js", "config.js", "favicon.svg"):
+
+def hashed_copy(src: Path, subdir: str = "") -> str:
+    """复制文件到 dist[/subdir]，文件名插入内容哈希，返回相对 DIST 的路径。"""
+    data = src.read_bytes()
+    h = hashlib.md5(data).hexdigest()[:8].upper()
+    name = src.stem + "." + h + src.suffix
+    target_dir = DIST / subdir if subdir else DIST
+    target_dir.mkdir(parents=True, exist_ok=True)
+    (target_dir / name).write_bytes(data)
+    return (subdir + "/" + name) if subdir else name
+
+
+# 1) 主资源：带哈希文件名
+new_names = {}
+for name in ("styles.css", "config.js", "app.js"):
     p = SRC / name
     if p.exists():
-        shutil.copy2(p, DIST / name)
+        new_names[name] = hashed_copy(p)
 
+# 2) data 目录：i18n.js 与所有 batch JSON 带哈希，catalog.json 保持固定名（入口）
 (DIST / "data").mkdir()
-for p in (SRC / "data").glob("*.js"):
-    shutil.copy2(p, DIST / "data" / p.name)
-for p in (SRC / "data").glob("*.json"):
-    shutil.copy2(p, DIST / "data" / p.name)
+new_names["data/i18n.js"] = hashed_copy(SRC / "data" / "i18n.js", "data")
 
+batch_map = {}  # 原文件名 -> 新文件名
+for p in sorted((SRC / "data").glob("batch-*.json")):
+    new = hashed_copy(p, "data")
+    batch_map[p.name] = new.split("/")[-1]
+
+# catalog.json：改写 batches[].file 为哈希名，然后固定名写出
+cat = json.loads((SRC / "data" / "catalog.json").read_text(encoding="utf-8"))
+for b in cat.get("batches", []):
+    if b["file"] in batch_map:
+        b["file"] = batch_map[b["file"]]
+(DIST / "data" / "catalog.json").write_text(
+    json.dumps(cat, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+)
+
+# 3) index.html：改写资源引用
+html = (SRC / "index.html").read_text(encoding="utf-8")
+html = html.replace('href="styles.css"', 'href="%s"' % new_names["styles.css"])
+html = html.replace('src="config.js"', 'src="%s"' % new_names["config.js"])
+html = html.replace('src="data/i18n.js"', 'src="%s"' % new_names["data/i18n.js"])
+html = html.replace('src="app.js"', 'src="%s"' % new_names["app.js"])
+(DIST / "index.html").write_text(html, encoding="utf-8")
+
+# 4) 缓存头：HTML/config/catalog 短缓存可校验；哈希资源永久缓存
 headers = DIST / "_headers"
+# 注意：CF Pages 规则按文件顺序应用，重复 header 会逗号拼接。
+# 因此通用安全头/缓存头在前，需要不同缓存策略的精确规则在后，用 ! 先 detach 再重设。
 headers.write_text(
     "/*\n"
     "  X-Content-Type-Options: nosniff\n"
     "  X-Frame-Options: DENY\n"
     "  Referrer-Policy: strict-origin-when-cross-origin\n"
+    "  Cache-Control: public, max-age=31536000, immutable\n"
     "\n"
     "/index.html\n"
+    "  ! Cache-Control\n"
     "  Cache-Control: public, max-age=0, must-revalidate\n"
-    "\n"
-    "/app.js\n"
-    "  Cache-Control: public, max-age=604800\n"
-    "\n"
-    "/styles.css\n"
-    "  Cache-Control: public, max-age=604800\n"
     "\n"
     "/config.js\n"
+    "  ! Cache-Control\n"
     "  Cache-Control: public, max-age=0, must-revalidate\n"
     "\n"
-    "/data/*\n"
-    "  Cache-Control: public, max-age=86400\n",
+    "/data/catalog.json\n"
+    "  ! Cache-Control\n"
+    "  Cache-Control: public, max-age=0, must-revalidate\n",
     encoding="utf-8",
 )
 
 files = [p for p in DIST.rglob("*") if p.is_file()]
 size = sum(p.stat().st_size for p in files)
 print("shell files:", len(files), "size: %.2f MB" % (size / 1024 / 1024))
+print("hashed:", ", ".join(sorted(new_names.values())))
+print("batches hashed:", len(batch_map))
