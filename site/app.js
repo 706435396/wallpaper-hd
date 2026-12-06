@@ -461,7 +461,7 @@
     initSearch();
     initObserver();
     el.loader.hidden = false;
-    fetchJSON("data/catalog.json").then(function (catalog) {
+    fetchJSON(window.CATALOG_FILE || "data/catalog.json").then(function (catalog) {
       state.catalog = catalog;
       state.favoritesOnly = false;
       renderChips();

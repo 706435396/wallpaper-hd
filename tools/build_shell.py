@@ -47,21 +47,25 @@ for p in sorted((SRC / "data").glob("batch-*.json")):
     new = hashed_copy(p, "data")
     batch_map[p.name] = new.split("/")[-1]
 
-# catalog.json：改写 batches[].file 为哈希名，然后固定名写出
+# catalog.json：改写 batches[].file 为哈希名，然后整个 catalog 也哈希化
 cat = json.loads((SRC / "data" / "catalog.json").read_text(encoding="utf-8"))
 for b in cat.get("batches", []):
     if b["file"] in batch_map:
         b["file"] = batch_map[b["file"]]
-(DIST / "data" / "catalog.json").write_text(
-    json.dumps(cat, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-)
+cat_bytes = json.dumps(cat, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+cat_hash = hashlib.md5(cat_bytes).hexdigest()[:8].upper()
+cat_name = "catalog.%s.json" % cat_hash
+(DIST / "data" / cat_name).write_bytes(cat_bytes)
 
-# 3) index.html：改写资源引用
+# 3) index.html：改写资源引用，并注入 catalog 真实路径
 html = (SRC / "index.html").read_text(encoding="utf-8")
 html = html.replace('href="styles.css"', 'href="%s"' % new_names["styles.css"])
 html = html.replace('src="config.js"', 'src="%s"' % new_names["config.js"])
 html = html.replace('src="data/i18n.js"', 'src="%s"' % new_names["data/i18n.js"])
 html = html.replace('src="app.js"', 'src="%s"' % new_names["app.js"])
+inject = '<script>window.CATALOG_FILE = "data/%s";</script>\n  ' % cat_name
+html = html.replace('<script src="%s"></script>' % new_names["app.js"],
+                    inject + '<script src="%s"></script>' % new_names["app.js"])
 (DIST / "index.html").write_text(html, encoding="utf-8")
 
 # 4) 缓存头：HTML/config/catalog 短缓存可校验；哈希资源永久缓存
